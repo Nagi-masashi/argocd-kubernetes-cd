@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: rollout
+spec:
+  revisionHistoryLimit: 1
+  strategy:
+    blueGreen:
+      activeService: svc
+      previewService: svc-preview
+      autoPromotionEnabled: false
+      previewReplicaCount: 1
+  template:
+    spec:
+      serviceAccountName: default
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: "kubernetes.io/hostname"
+          whenUnsatisfiable: ScheduleAnyway
+        - maxSkew: 1
+          topologyKey: "kubernetes.io/zone"
+          whenUnsatisfiable: ScheduleAnyway
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+      Containers:
